@@ -345,6 +345,40 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-reduced-motion: no-preference) {
   .day, .pill { transition: border-color .2s ease; }
 }
+/* ---------- térhatás: kiemelkedő kártyák és gombok, besüllyesztett sávok ---------- */
+:root { --hi: rgba(255,255,255,0.07); --sheen: rgba(255,255,255,0.035); --sd: rgba(0,0,0,0.5); --sd-soft: rgba(0,0,0,0.32); --emboss: rgba(0,0,0,0.55); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --hi: rgba(255,255,255,0.95); --sheen: rgba(255,255,255,0.6); --sd: rgba(70,48,16,0.2); --sd-soft: rgba(70,48,16,0.12); --emboss: rgba(255,255,255,0.9); } }
+:root[data-theme="light"] { --hi: rgba(255,255,255,0.95); --sheen: rgba(255,255,255,0.6); --sd: rgba(70,48,16,0.2); --sd-soft: rgba(70,48,16,0.12); --emboss: rgba(255,255,255,0.9); }
+.card, .day, .day:nth-child(even), .blkform, .rest-band { background-image: linear-gradient(180deg, var(--sheen), transparent 55%); }
+.card, .day { box-shadow: inset 0 1px 0 var(--hi), 0 1px 2px var(--sd-soft), 0 6px 14px -8px var(--sd); }
+.blkform { box-shadow: inset 0 1px 0 var(--hi), 0 3px 8px -5px var(--sd); }
+.rest-band { box-shadow: inset 0 1px 2px var(--sd-soft); }
+.is { box-shadow: 0 2px 6px -4px var(--sd); }
+.btn, .pill, .theme-btn, .drv-chip, .chip, .edit { box-shadow: inset 0 1px 0 var(--hi), 0 1px 1px var(--sd-soft), 0 3px 6px -4px var(--sd); background-image: linear-gradient(180deg, var(--sheen), transparent); }
+.btn.ghost, .edit { background-image: none; }
+.btn.primary { background-image: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0) 55%, rgba(0,0,0,0.08));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.14), 0 2px 3px -1px var(--sd), 0 6px 12px -6px var(--sd); }
+.drv-chip[aria-pressed="true"], .chip[aria-pressed="true"] { box-shadow: inset 0 2px 4px var(--sd-soft), inset 0 0 0 1px var(--hi); background-image: none; }
+.btn:disabled { box-shadow: none; }
+.bar { box-shadow: inset 0 2px 5px var(--sd), inset 0 -1px 0 var(--hi); }
+.bar.empty { box-shadow: inset 0 1px 3px var(--sd-soft); }
+.blk { background-image: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02) 55%, rgba(0,0,0,0.08));
+  box-shadow: inset 0 1px 0 var(--hi), 0 2px 3px -1px var(--sd), 0 4px 8px -4px var(--sd); }
+.blk.cont { box-shadow: none; background-image: none; }
+.blk.ferry { border-style: dashed; background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(90,138,182,0.22) 5px 10px); }
+.blk .drv, .blk .oth, .track i { background-image: linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0) 50%, rgba(0,0,0,0.12)); }
+.track { box-shadow: inset 0 1px 3px var(--sd); }
+.field input, .field select { box-shadow: inset 0 1px 3px var(--sd-soft); }
+.sheet { box-shadow: 0 -12px 32px -12px rgba(0,0,0,0.6), inset 0 1px 0 var(--hi); }
+.brand h1, .sec-h h2, .wk-name, .day-date { text-shadow: 0 1px 0 var(--emboss); }
+.toast { box-shadow: 0 8px 20px -6px rgba(0,0,0,0.5); }
+.sp-dial { filter: drop-shadow(0 8px 14px rgba(0,0,0,0.55)); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .chip, .drv-chip, .pill, .theme-btn, .edit { transition: transform .08s ease, box-shadow .08s ease, border-color .2s ease; }
+  .blk { transition: box-shadow .12s ease, transform .12s ease; }
+}
+.btn:active:not(:disabled), .chip:active, .drv-chip:active, .pill:active, .theme-btn:active, .edit:active { transform: translateY(1px); box-shadow: inset 0 2px 4px var(--sd-soft); }
+.blk.dragging { transform: translateY(-1px); box-shadow: 0 0 0 2px var(--focus), 0 6px 12px -3px var(--sd); }
 </style>
 
 <div class="splash" id="splash" role="status" aria-label="Betöltés">
@@ -404,7 +438,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <div class="card" id="summary"></div>
   </section>
 
-  <p class="foot">A tervező a TachoTimeline szabálymotorjára épül (561/2006/EK, (EU) 2024/1258, autóbusz, különjárat). A vezetési idő előre csak becslés; a szünetek elosztását, a kompot és a vonatot nem vizsgálja. A végső döntés a tiéd és a tachográf adataié. <span class="ver">Gyorstervező 3.1</span></p>
+  <section class="section" aria-labelledby="h-bak">
+    <div class="sec-h"><h2 id="h-bak">Biztonsági mentés</h2><span class="sub">fájlba, minden vezetővel</span></div>
+    <div class="card" id="backupCard"></div>
+  </section>
+
+  <p class="foot">A tervező a TachoTimeline szabálymotorjára épül (561/2006/EK, (EU) 2024/1258, autóbusz, különjárat). A vezetési idő előre csak becslés: a blokkon belül a tervező azt feltételezi, hogy a szünet ott van, ahol kell, ezért ott csak figyelmeztet. A végső döntés a tiéd és a tachográf adataié. <span class="ver">Gyorstervező 3.2</span></p>
 </main>
 
 <div id="sheetHost"></div>
@@ -635,7 +674,7 @@ function PlNormalize(items) {
     var otherGiven = !(it.other === null || it.other === undefined || it.other === "");
     var other = otherGiven ? Math.max(0, Math.round(Number(it.other) || 0)) : 0;
     blocks.push({ id: it.id != null ? it.id : idx, date: it.date, sAbs: sAbs, eAbs: eAbs, dur: RealGap(sAbs, eAbs),
-                  drive: drive, other: other, otherGiven: otherGiven, fh: !!it.fh, t12: !!it.t12, pp: !!it.pp,
+                  drive: drive, other: other, otherGiven: otherGiven, fh: !!it.fh, t12: !!it.t12, pp: !!it.pp, ferry: !!it.ferry,
                   prevRestMode: it.prevRestMode === "daily" ? "daily" : "auto" });
   });
   blocks.forEach(function (b) {
@@ -648,8 +687,8 @@ function PlNormalize(items) {
 
 function CheckPlan(state, items) {
   state = state || {};
-  var N = PlNormalize(items), B = N.blocks;
-  var res = { issues: [], days: {}, marks: {}, rests: [], weeks: [], comps: [], cycles: [], periods: [], blocks: B, free: N.free };
+  var N = PlNormalize(items), ALL = N.blocks, B = ALL.filter(function (b) { return !b.ferry; }), FERRY = [];
+  var res = { issues: [], days: {}, marks: {}, rests: [], weeks: [], comps: [], cycles: [], periods: [], blocks: ALL, free: N.free };
   function issue(sev, date, rule, text, fix, blockId, showDate) {
     res.issues.push({ sev: sev, date: date, showDate: showDate || date, rule: rule, text: text, fix: fix || "", blockId: blockId });
     mark(date, rule, sev);
@@ -662,7 +701,7 @@ function CheckPlan(state, items) {
     (res.marks[date] = res.marks[date] || {})[rule] = true;
   }
   N.errors.forEach(function (e) { issue("error", e.date, "input", e.text, "Add meg a kezdést és a befejezést óó:pp alakban.", e.id); });
-  if (!B.length) { return res; }
+  if (!ALL.length) { return res; }
 
   // ---------- kiinduló állapot ----------
   var lastWorkEnd = isFinite(Number(state.lastWorkEnd)) && state.lastWorkEnd !== null && state.lastWorkEnd !== "" ? Number(state.lastWorkEnd) : null;
@@ -676,32 +715,48 @@ function CheckPlan(state, items) {
     if (m > 0 && isFinite(dl)) { comps.push({ id: "K" + (i + 1), min: m, sourceEnd: -Infinity, sourceText: "korábbi", deadline: dl, status: "open", settledBy: null }); }
   });
 
-  // átfedések
-  for (var oi = 1; oi < B.length; oi++) {
-    if (B[oi].sAbs < B[oi - 1].eAbs) {
-      issue("error", B[oi].date, "overlap", "Ez a blokk átfedésben van az előzővel (" + PlAbsText(B[oi - 1].sAbs) + " – " + PlAbsText(B[oi - 1].eAbs) + ").",
-            "A kezdés legkorábban " + PlAbsText(B[oi - 1].eAbs) + " lehet.", B[oi].id);
+  // átfedések (a komp/vonat blokkokkal együtt)
+  for (var oi = 1; oi < ALL.length; oi++) {
+    if (ALL[oi].sAbs < ALL[oi - 1].eAbs) {
+      issue("error", ALL[oi].date, "overlap", "Ez a blokk átfedésben van az előzővel (" + PlAbsText(ALL[oi - 1].sAbs) + " – " + PlAbsText(ALL[oi - 1].eAbs) + ").",
+            "A kezdés legkorábban " + PlAbsText(ALL[oi - 1].eAbs) + " lehet.", ALL[oi].id);
     }
   }
-  if (lastWorkEnd !== null && B[0].sAbs < lastWorkEnd) {
-    issue("error", B[0].date, "overlap", "A terv első blokka a kiindulásnál megadott utolsó munka vége (" + PlAbsText(lastWorkEnd) + ") előtt kezdődik.", "", B[0].id);
+  if (lastWorkEnd !== null && ALL[0].sAbs < lastWorkEnd) {
+    issue("error", ALL[0].date, "overlap", "A terv első blokka a kiindulásnál megadott utolsó munka vége (" + PlAbsText(lastWorkEnd) + ") előtt kezdődik.", "", ALL[0].id);
   }
 
-  // ---------- blokk-szintű ellenőrzés (szünet, adatok) ----------
-  B.forEach(function (b) {
+  // ---------- blokk-szintű ellenőrzés (adatok) ----------
+  ALL.forEach(function (b) {
     if (b.drive + b.other > b.dur) {
       issue("error", b.date, "input", "A vezetés és az egyéb munka együtt (" + PlHm(b.drive + b.other) + ") hosszabb, mint maga a blokk (" + PlHm(b.dur) + ").",
             "Csökkentsd a vezetést vagy az egyéb munkát, vagy hosszabbítsd a blokkot.", b.id);
     }
-    var breakMin = b.dur - b.drive - b.other;
-    if (b.drive > 270 && breakMin < 45) {
-      issue("warn", b.date, "break", "4 óra 30 percnél több vezetéshez legalább 45 perc szünet kell, de ebben a blokkban csak " + PlDur(Math.max(0, breakMin)) + " marad rá.",
-            "Hagyj a blokkban legalább " + PlDurWith(45 - Math.max(0, breakMin)) + " több szünetet (hosszabb blokk vagy kevesebb vezetés).", b.id);
-    }
-    if (b.drive > 540 && breakMin < 90) {
-      issue("info", b.date, "break", "9 óránál több vezetésnél jellemzően két 45 perces szünet is kell, ehhez kevés a " + PlDur(Math.max(0, breakMin)) + " szünetidő.", "", b.id);
-    }
   });
+
+  // ---------- komp / vonat (9. cikk): a pihenőt megszakító rövid blokk ----------
+  // A jelölt blokk csak akkor számít megszakításnak, ha két munkaszakasz közötti (legalább 9 órás) pihenőbe esik.
+  ALL.forEach(function (f) {
+    if (!f.ferry) { return; }
+    var prevEnd = lastWorkEnd, nextStart = null;
+    B.forEach(function (b) {
+      if (b.ferry) { return; }
+      if (b.eAbs <= f.sAbs && (prevEnd === null || b.eAbs > prevEnd)) { prevEnd = b.eAbs; }
+      if (b.sAbs >= f.eAbs && (nextStart === null || b.sAbs < nextStart)) { nextStart = b.sAbs; }
+    });
+    var ok = f.dur <= 60 && prevEnd !== null && nextStart !== null && f.sAbs >= prevEnd && f.eAbs <= nextStart && RealGap(prevEnd, nextStart) - f.dur >= 540;
+    if (ok) { FERRY.push(f); return; }
+    f.ferry = false; f.ferryIgnored = true; B.push(f);
+    issue("info", f.date, "ferry", "A komp/vonat jelölést nem vettem figyelembe: a blokk 1 óránál hosszabb, vagy nem egy legalább 9 órás pihenő közepére esik, ezért rendes munkaként számolom.",
+          "A komp/vonat blokk a napi vagy heti pihenőn belül legyen: a beszállás és a kiszállás ideje.", f.id);
+  });
+  B.sort(function (a, b) { return a.sAbs - b.sAbs || a.eAbs - b.eAbs; });
+  if (!B.length) { return res; }
+  function ferryIn(a, b) {
+    var r = { n: 0, min: 0, list: [] };
+    FERRY.forEach(function (f) { if (f.sAbs >= a && f.eAbs <= b) { r.n++; r.min += f.dur; r.list.push(f); } });
+    return r;
+  }
 
   // ---------- munkaszakaszok (9 óránál rövidebb szünetekkel összefűzött blokkok) ----------
   var periods = [];
@@ -717,6 +772,41 @@ function CheckPlan(state, items) {
     i = p.last + 1;
   }
   res.periods = periods;
+
+  // ---------- szünetek elosztása (7. cikk): 4 óra 30 perc vezetés után 45 perc, vagy 15 + 30 perc ----------
+  // A blokkon belül csak az összegeket ismerjük, ezért a legkedvezőbb elrendezést feltételezzük: a blokk szünetideje
+  // ott van, ahol kell. A blokkok közötti (9 óránál rövidebb) szünetek pontosan ismertek.
+  periods.forEach(function (p) {
+    var dsb = 0, partial = false;
+    function takeBreak(len) {
+      if (len >= 45 || (partial && len >= 30)) { dsb = 0; partial = false; }
+      else if (len >= 15 && !partial) { partial = true; }
+    }
+    for (var k = p.first; k <= p.last; k++) {
+      var b = B[k];
+      if (k > p.first) { takeBreak(RealGap(B[k - 1].eAbs, b.sAbs)); }
+      var rem = b.drive, brLeft = Math.max(0, b.dur - b.drive - b.other), deficit = 0, startDsb = dsb, startPartial = partial;
+      var limit = b.drive > 0 ? 270 : Infinity;
+      while (rem > 0) {
+        var take = Math.min(rem, Math.max(0, limit - dsb));
+        dsb += take; rem -= take;
+        if (rem <= 0) { break; }
+        var need = partial ? 30 : 45;
+        if (brLeft >= need) { brLeft -= need; }
+        else { deficit += need - brLeft; brLeft = 0; }
+        dsb = 0; partial = false;
+      }
+      if (deficit > 0) {
+        var carry = startDsb > 0 && k > p.first;
+        issue("warn", b.date, "break",
+              (carry ? "A blokk előtti vezetéssel együtt (az utolsó teljes szünet óta már " + PlDur(startDsb) + " vezetés) " : "") +
+              "4 óra 30 perc vezetés után legalább 45 perc szünet kell (15 + 30 perc részletben is), de ebben a blokkban " + PlDurWith(deficit) + " kevesebb szünet jut, mint amennyi kell.",
+              (carry ? "Az előző blokk utáni szünet legyen legalább " + (startPartial ? "30" : "45") + " perc, vagy " : "") +
+              "hagyj a blokkban legalább " + PlDurWith(deficit) + " több szünetet (hosszabb blokk, vagy kevesebb vezetés vagy egyéb munka).", b.id);
+      }
+      takeBreak(brLeft);   // a maradék szünet a blokk végén (a következő blokk javára)
+    }
+  });
 
   // pótlás-kezelés: a legrégebbitől, ami egyben belefér (mint a TachoTimeline PlanCompensationForRest)
   function settleComps(restStart, restEnd, capacity, restRef) {
@@ -746,8 +836,9 @@ function CheckPlan(state, items) {
 
   // Egy pihenő (két munkaszakasz közötti szünet) osztályozása. prevPeriod lehet null (a kiinduló pihenő).
   function classifyRest(restStart, restEnd, prevPeriod, nextBlock) {
-    var g = RealGap(restStart, restEnd);
-    var rest = { from: restStart, to: restEnd, min: g, type: "daily", label: "", settled: [], note: "" };
+    var fr = ferryIn(restStart, restEnd);
+    var g = RealGap(restStart, restEnd) - fr.min;     // a megszakítás ideje nem pihenő
+    var rest = { from: restStart, to: restEnd, min: g, type: "daily", label: "", settled: [], note: "", ferry: fr.n ? fr : null };
     var nextDate = nextBlock.date;
     var forceDaily = nextBlock.prevRestMode === "daily";
     var afterTwelve = cyc.twelve;
@@ -784,6 +875,7 @@ function CheckPlan(state, items) {
     else if (rest.type === "reduced" || rest.type === "insufficient_weekly") { cap = 0; }
     else { cap = Math.max(0, g - 540); }
     if (g >= 540 && cap > 0) { rest.settled = settleComps(restStart, restEnd, cap, rest); }
+    if (fr.n) { checkFerry(rest, fr, nextBlock, forceDaily); }
     if (rest.type === "regular" || rest.type === "reduced" || rest.type === "insufficient_weekly") {
       cyc.closedBy = rest;
       prevWeeklyType = rest.type === "reduced" ? "reduced" : "regular";
@@ -792,6 +884,32 @@ function CheckPlan(state, items) {
     }
     res.rests.push(rest);
     return rest;
+  }
+
+  // Komp / vonat: a rendes napi pihenő és a csökkentett heti pihenő legfeljebb kétszer, összesen legfeljebb 1 órára
+  // szakítható meg, és a vezetőnek fekhely (hálófülke, kabin, fekvőhely) kell. Rendes heti pihenő csak legalább 8 órás
+  // út és hálófülke mellett (2020/1054 óta).
+  function checkFerry(rest, fr, nextBlock, forceDaily) {
+    var fb = fr.list[0], date = fb.date;
+    if (fr.n > 2) {
+      issue("error", date, "ferry", "A pihenő legfeljebb kétszer szakítható meg (beszállás, kiszállás), itt " + fr.n + " komp/vonat blokk van benne.",
+            "Vond össze a megszakításokat legfeljebb két blokkba.", fr.list[2].id);
+    }
+    if (fr.min > 60) {
+      issue("error", date, "ferry", "A pihenőt megszakító tevékenység összesen legfeljebb 1 óra lehet, itt " + PlDur(fr.min) + ".",
+            "Rövidítsd a komp/vonat blokkokat összesen " + PlDurWith(fr.min - 60) + ".", fb.id);
+    }
+    var daily = rest.type === "daily" || rest.type === "long_daily" || forceDaily;
+    if (daily && rest.min < 660) {
+      issue("error", date, "ferry", "Kompon vagy vonaton csak rendes napi pihenő (legalább 11 óra) szakítható meg, de a megszakítás nélkül csak " + PlHm(rest.min) + " jön ki.",
+            "A következő kezdés legkorábban " + PlAbsText(TtRealDeadline(rest.from, 660 + fr.min)) + " legyen.", fb.id);
+    }
+    if (rest.type === "regular" && rest.min >= 2700) {
+      issue("info", date, "ferry", "Rendes heti pihenő kompon/vonaton csak akkor szakítható meg, ha az út legalább 8 óra, és van hálófülke.", "", fb.id);
+    } else {
+      issue("info", date, "ferry", "A komp/vonat miatt megszakított pihenőhöz fekhely (hálófülke, kabin vagy fekvőhely) kell.", "", fb.id);
+    }
+    rest.note = (rest.note ? rest.note + " " : "") + "Komp/vonat: " + fr.n + " megszakítás, " + PlDur(fr.min) + " (a pihenőbe nem számít bele).";
   }
 
   // Napi pihenő a munkaszakasz 24 (négykéz: 30, elhalasztva: 25) órás időszakán belül
@@ -853,7 +971,36 @@ function CheckPlan(state, items) {
   for (var pi = 0; pi < periods.length; pi++) {
     var P = periods[pi];
     if (P.t12 && !cyc.twelve) {
+      var t12b = null; for (var tb = P.first; tb <= P.last; tb++) { if (B[tb].t12) { t12b = B[tb]; break; } }
+      // 8. cikk (6a): a 12 napos eltérés rendes heti pihenő után indulhat (a TachoTimeline is legalább 45 órát kér előtte)
+      if (cyc.nPeriods > 0) {
+        issue("error", t12b.date, "t12_start", "A 12 napos túrát a heti pihenő utáni első munkanapon kell kezdeni, de ebben a ciklusban már " + cyc.nPeriods + " munkanap volt előtte.",
+              "Tedd a 12 napos jelölést a heti pihenő utáni első napra (" + PlDateShort(AbsMinToDateIso(B[periods[pi - cyc.nPeriods].first].sAbs)) + "), vagy előtte legyen legalább 45 órás heti pihenő.", t12b.id);
+      } else if (prevWeeklyType === "reduced") {
+        issue("error", t12b.date, "t12_start", "A 12 napos túra csak rendes (legalább 45 órás) heti pihenő után kezdődhet, az előtte lévő heti pihenő csökkentett.",
+              "A túra előtti heti pihenő legyen legalább 45 óra, vagy ne jelöld 12 naposnak.", t12b.id);
+      }
       cyc.twelve = true; cyc.deadline = TtRealDeadline(cyc.start, 17280);
+    }
+    cyc.nPeriods = (cyc.nPeriods || 0) + 1;
+    // 12 napos túrán 22:00 és 06:00 között vezetve a vezetési szakasz legfeljebb 3 óra (kivéve, ha többen vezetnek)
+    if (cyc.twelve) {
+      for (var nb = P.first; nb <= P.last; nb++) {
+        var bn = B[nb];
+        if (bn.fh || bn.drive <= 180) { continue; }
+        var night = 0;
+        for (var dd = AbsMinToDayNumber(bn.sAbs) - 1; dd <= AbsMinToDayNumber(bn.eAbs); dd++) {
+          var ns = dd * 1440 + 1320, ne = dd * 1440 + 1800;
+          night += Math.max(0, Math.min(bn.eAbs, ne) - Math.max(bn.sAbs, ns));
+        }
+        var minNight = Math.max(0, bn.drive - (bn.dur - night));     // ennyit legalább éjjel kell vezetni
+        if (minNight <= 180) { continue; }
+        var needBr = 45 * (Math.ceil(minNight / 180) - 1), haveBr = Math.max(0, bn.dur - bn.drive - bn.other);
+        if (haveBr < needBr) {
+          issue("warn", bn.date, "night12", "12 napos túrán 22:00 és 06:00 között 3 óránként kell legalább 45 perc szünet (kivéve négykezesen). Ebben a blokkban legalább " + PlDur(minNight) + " éjszakai vezetés van, ehhez " + PlDur(needBr) + " szünet kellene, de csak " + PlDur(haveBr) + " jut.",
+                "Tegyél több vezetést 22:00 elé vagy 06:00 utánra, hagyj több szünetet, vagy vezessetek ketten.", bn.id);
+        }
+      }
     }
     cyc.lastEnd = P.e;
     // napi pihenő 1 órás elhalasztása, 8. cikk (2a) – a TachoTimeline 4.16 feltételei szerint:
@@ -883,14 +1030,15 @@ function CheckPlan(state, items) {
       }
     }
     var next = pi + 1 < periods.length ? periods[pi + 1] : null;
-    var gapAfter = next ? RealGap(P.e, next.s) : null;
+    var gapAfter = next ? RealGap(P.e, next.s) - ferryIn(P.e, next.s).min : null;
     P.dailyRest = checkDailyWindow(P, gapAfter);
     if (next) { P.restAfter = classifyRest(P.e, next.s, P, B[next.first]); }
   }
 
   // ---------- vezetési idő és munkaidő naptári hetenként ----------
-  var perDay = {}, firstWeek = GetWeekStartDayNumber(AbsMinToDayNumber(B[0].sAbs));
-  B.forEach(function (b) { perDay[b.date] = (perDay[b.date] || 0) + b.drive; });
+  var WB = B.concat(FERRY).sort(function (a, b) { return a.sAbs - b.sAbs; });
+  var perDay = {}, firstWeek = GetWeekStartDayNumber(AbsMinToDayNumber(WB[0].sAbs));
+  WB.forEach(function (b) { perDay[b.date] = (perDay[b.date] || 0) + b.drive; });
   var weeks = {};
   function wk(start) {
     if (!weeks[start]) {
@@ -900,9 +1048,9 @@ function CheckPlan(state, items) {
     }
     return weeks[start];
   }
-  var lastWeek = GetWeekStartDayNumber(AbsMinToDayNumber(B[B.length - 1].eAbs));
+  var lastWeek = GetWeekStartDayNumber(AbsMinToDayNumber(WB[WB.length - 1].eAbs));
   for (var ws = firstWeek; ws <= lastWeek; ws += 7) { wk(ws); }
-  B.forEach(function (b) {
+  WB.forEach(function (b) {
     var w1 = GetWeekStartDayNumber(AbsMinToDayNumber(b.sAbs)), w2 = GetWeekStartDayNumber(AbsMinToDayNumber(b.eAbs - 1));
     if (w1 === w2 || b.work <= 0) { wk(w1).work += b.work; return; }
     var first = Math.round(b.work * (w2 * 1440 - b.sAbs) / (b.eAbs - b.sAbs));     // vasárnap éjfélnél arányosan
@@ -911,7 +1059,7 @@ function CheckPlan(state, items) {
   Object.keys(perDay).sort().forEach(function (iso) {
     var dn = DateIsoToDayNumber(iso), w = wk(GetWeekStartDayNumber(dn)), v = perDay[iso];
     w.days.push(iso);
-    var bid = null; B.forEach(function (b) { if (b.date === iso && bid === null) { bid = b.id; } });
+    var bid = null; WB.forEach(function (b) { if (b.date === iso && bid === null) { bid = b.id; } });
     if (v > 600) {
       issue("error", iso, "daily_drive", "Napi vezetés " + PlHm(v) + " — " + PlDurWith(v - 600) + " több a megengedett 10 óránál.",
             "Vegyél el legalább " + PlDur(v - 600) + " vezetést erről a napról, vagy oszd el a következő napra.", bid);
@@ -943,7 +1091,7 @@ function CheckPlan(state, items) {
     w.prevDrive = s === firstWeek ? (Number(state.drivePrevWeek) || 0) : (weeks[s - 7] ? weeks[s - 7].drive : 0);
     if (w.work > 3600) {
       var lastIso = DayNumberToDateIso(s);
-      B.forEach(function (b) { var dn = AbsMinToDayNumber(b.sAbs); if (dn >= s && dn < s + 7) { lastIso = b.date; } });
+      WB.forEach(function (b) { var dn = AbsMinToDayNumber(b.sAbs); if (dn >= s && dn < s + 7) { lastIso = b.date; } });
       issue("warn", lastIso, "work_time", "A heti munkaidő " + PlHm(w.work) + " — " + PlDurWith(w.work - 3600) + " több a 60 óránál (2002/15/EK, Kkt.).",
             "Rövidítsd a hét munkablokkjait összesen legalább " + PlDurWith(w.work - 3600) + ".");
     }
@@ -951,7 +1099,7 @@ function CheckPlan(state, items) {
   });
 
   // ---------- pótlások ----------
-  var horizon = B[B.length - 1].eAbs;
+  var horizon = WB[WB.length - 1].eAbs;
   comps.forEach(function (c) {
     if (c.status === "open" && c.deadline <= horizon) {
       c.status = "late";
@@ -1303,7 +1451,7 @@ function renderTimeline() {
   var rg = dateRange(), host = $("timeline");
   if (!rg) { host.innerHTML = "<div class='card' style='margin-top:10px;color:var(--muted)'>A beosztás üres. Kezdd a <b>Gyors kitöltés</b> gombbal: megadod a kezdőnapot, a napok számát és a szokásos munkaidőt, a tervező pedig kitölti a két hetet.</div>"; return; }
   var d0 = DateIsoToDayNumber(rg.from), d1 = DateIsoToDayNumber(rg.to), h = "", restByDay = {};
-  RES.rests.forEach(function (r) { if (r.min >= 1440) { (restByDay[AbsMinToDateIso(r.to)] = restByDay[AbsMinToDateIso(r.to)] || []).push(r); } });
+  RES.rests.forEach(function (r) { if (r.min >= 1440 || r.ferry) { (restByDay[AbsMinToDateIso(r.to)] = restByDay[AbsMinToDateIso(r.to)] || []).push(r); } });
   var issuesByDay = {};
   RES.issues.forEach(function (i) { (issuesByDay[i.showDate] = issuesByDay[i.showDate] || []).push(i); });
   var weekOpen = false;
@@ -1338,6 +1486,7 @@ function dayHtml(iso, dn, issues) {
     if (blocks.some(function (b) { return b.t12; })) { tags += "<span class='tag'>12 nap</span>"; }
     if (blocks.some(function (b) { return b.pp; })) { tags += "<span class='tag'>+1 óra</span>"; }
     if (blocks.some(function (b) { return b.prevRestMode === "daily"; })) { tags += "<span class='tag'>nem heti pihenő előtte</span>"; }
+    if (blocks.some(function (b) { return b.ferry; })) { tags += "<span class='tag'>komp/vonat</span>"; }
   } else if (free) { meta = "szabadnap"; }
   else if (conts.length) { meta = "folytatás az előző napról"; }
   var bar;
@@ -1350,7 +1499,7 @@ function dayHtml(iso, dn, issues) {
     blocks.forEach(function (b) {
       var left = (b.sAbs - dayStart) / 14.4, w = (Math.min(b.eAbs, dayStart + 1440) - b.sAbs) / 14.4, dur = b.eAbs - b.sAbs;
       var dp = Math.min(100, b.drive / dur * 100), op = Math.min(100 - dp, b.other / dur * 100);
-      bar += "<div class='blk' data-id='" + b.id + "' role='button' tabindex='0' aria-label='Blokk " + hmOf(b.sAbs) + "–" + hmOf(b.eAbs) + ", húzd a mozgatáshoz' style='left:" + left.toFixed(3) + "%;width:" + w.toFixed(3) + "%'>" +
+      bar += "<div class='blk" + (b.ferry ? " ferry" : "") + "' data-id='" + b.id + "' role='button' tabindex='0' aria-label='Blokk " + hmOf(b.sAbs) + "–" + hmOf(b.eAbs) + ", húzd a mozgatáshoz' style='left:" + left.toFixed(3) + "%;width:" + w.toFixed(3) + "%'>" +
         "<span class='drv' style='width:" + dp.toFixed(2) + "%'></span><span class='oth' style='left:" + dp.toFixed(2) + "%;width:" + op.toFixed(2) + "%'></span>" +
         "<span class='t'>" + (w > 36 ? hmOf(b.sAbs) + "–" + hmOf(b.eAbs) + " · " + PlHm(b.drive) : w > 26 ? hmOf(b.sAbs) + "–" + hmOf(b.eAbs) : w > 9 ? PlHm(b.drive) : "") + "</span>" +
         "<span class='h l' data-h='l'></span><span class='h r' data-h='r'></span></div>";
@@ -1442,9 +1591,10 @@ function renderEditor() {
         field("ed-o-" + i, "Egyéb munka", "<input type='time' id='ed-o-" + i + "' data-b='" + i + "' data-k='other' value='" + esc(durHm(b.other)) + "'>", "Nem kötelező: rakodás, takarítás") +
         "</div>" +
         chk("ed-fh-" + i, i, "fh", b.fh, "Négykezes (több fős személyzet)") +
-        chk("ed-t12-" + i, i, "t12", b.t12, "Itt kezdődik a 12 napos túra (különjárat)") +
+        chk("ed-t12-" + i, i, "t12", b.t12, "Itt kezdődik a 12 napos túra (egyetlen nemzetközi különjárat, legalább 24 óra külföldön)") +
         chk("ed-pp-" + i, i, "pp", b.pp, "Utána a napi pihenőt 1 órával elhalasztom") +
-        chk("ed-pr-" + i, i, "prevRestMode", b.prevRestMode === "daily", "Az előtte lévő 24–45 órás pihenő ne számítson heti pihenőnek") + "</div>";
+        chk("ed-pr-" + i, i, "prevRestMode", b.prevRestMode === "daily", "Az előtte lévő 24–45 órás pihenő ne számítson heti pihenőnek") +
+        chk("ed-fr-" + i, i, "ferry", b.ferry, "Komp vagy vonat: be- vagy kiszállás a pihenő közben (legfeljebb 1 óra)") + "</div>";
     });
     h += "<button class='btn' type='button' data-act='edBlkAdd' style='margin-top:10px'>+ Még egy blokk ezen a napon</button>";
   }
@@ -1475,7 +1625,7 @@ function edSave() {
       if (!isFinite(PlParseHm(b.s)) || !isFinite(PlParseHm(b.e))) { ED.err = "Add meg a kezdést és a befejezést."; renderEditor(); return; }
       if (dr === null || !isFinite(dr)) { ED.err = "A vezetési időt óó:pp alakban add meg (pl. 7:30), vagy 0, ha nem vezetsz."; renderEditor(); return; }
       if (ot !== null && !isFinite(ot)) { ED.err = "Az egyéb munkát óó:pp alakban add meg, vagy hagyd üresen."; renderEditor(); return; }
-      out.push({ id: b.id || nextId++, date: ED.date, s: b.s, e: b.e, drive: dr, other: ot, fh: !!b.fh, t12: !!b.t12, pp: !!b.pp, prevRestMode: b.prevRestMode === "daily" ? "daily" : "auto" });
+      out.push({ id: b.id || nextId++, date: ED.date, s: b.s, e: b.e, drive: dr, other: ot, fh: !!b.fh, t12: !!b.t12, pp: !!b.pp, ferry: !!b.ferry, prevRestMode: b.prevRestMode === "daily" ? "daily" : "auto" });
     }
   }
   P.items = P.items.filter(function (it) { return it.date !== ED.date; }).concat(out);
@@ -1602,6 +1752,53 @@ function addDriver() {
 }
 function stateOf(start) { var keep = P; P = { start: start }; try { return toState(); } finally { P = keep; } }
 
+// ---------- biztonsági mentés fájlba / visszatöltés (csak a webappban) ----------
+var restoreAsk = null;   // a beolvasott, még jóvá nem hagyott mentés
+function renderBackup() {
+  var host = $("backupCard"); if (!host) { return; }
+  if (PL_BRIDGE) { host.parentNode.hidden = true; return; }
+  var h = "<div class='start-sum'><p>A terv csak ebben a böngészőben van. Időnként mentsd el fájlba: ha új telefonra váltasz, vagy törlöd a böngészési adatokat, innen visszatöltheted.</p></div>" +
+    "<div class='tools' style='margin-top:10px'><button class='btn' type='button' data-act='backup'>Mentés fájlba</button><button class='btn' type='button' data-act='restorePick'>Visszatöltés fájlból</button>" +
+    "<input type='file' id='restoreFile' accept='.json,application/json' hidden></div>";
+  if (restoreAsk) {
+    var n = restoreAsk.drivers.length, cnt = 0; restoreAsk.drivers.forEach(function (dr) { cnt += dr.items.length; });
+    h += "<div class='confirm'><span>A mentés (" + n + " vezető, " + cnt + " nap/blokk" + (restoreAsk.savedAt ? ", " + esc(restoreAsk.savedAt) : "") + ") felülírja az összes mostani tervet. Visszavonással visszahozható.</span>" +
+      "<button class='btn danger' type='button' data-act='restoreYes'>Igen, visszatöltöm</button><button class='btn ghost' type='button' data-act='restoreNo'>Mégse</button></div>";
+  }
+  host.innerHTML = h;
+}
+function backupDownload() {
+  var d = new Date(), stamp = todayIso() + " " + Format2(d.getHours()) + ":" + Format2(d.getMinutes());
+  var o = JSON.parse(JSON.stringify(D)); o.app = "Gyorstervező"; o.savedAt = stamp;
+  var name = "gyorstervezo_mentes_" + todayIso() + ".json";
+  try {
+    var blob = new Blob([JSON.stringify(o, null, 1)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast("Elmentve: " + name);
+  } catch (e) { toast("A mentés ezen az eszközön nem sikerült."); }
+}
+function restoreRead(file) {
+  if (!file) { return; }
+  var fr = new FileReader();
+  fr.onload = function () {
+    var text = String(fr.result || ""), keepNext = nextId, o = load(text), raw = null;
+    try { raw = JSON.parse(text); } catch (e) {}
+    if (!o) { nextId = keepNext; restoreAsk = null; renderBackup(); toast("Ez a fájl nem Gyorstervező-mentés."); return; }
+    o.savedAt = raw && raw.savedAt ? String(raw.savedAt) : ""; restoreAsk = o; renderBackup();
+  };
+  fr.onerror = function () { toast("A fájlt nem sikerült beolvasni."); };
+  fr.readAsText(file);
+}
+function restoreApply() {
+  var o = restoreAsk; restoreAsk = null; if (!o) { return; }
+  D.drivers = o.drivers;
+  D.cur = D.drivers.some(function (dr) { return dr.id === o.cur; }) ? o.cur : D.drivers[0].id;
+  P = curDriver(); startOpen = false; clearAsk = false; sampleAsk = false;
+  renderAll(); renderBackup(); toast("Visszatöltve"); window.scrollTo(0, 0);
+}
+
 // ---------- nappali / éjjeli mód ----------
 var sentTheme = null, HOST_THEME = null, THEME_LABEL = { light: "Nappal", dark: "Éjjel" };
 var THEME_ICON = {
@@ -1685,12 +1882,17 @@ document.addEventListener("click", function (ev) {
     ED.blocks = src.filter(function (it) { return !it.free; }).map(function (it) { return Object.assign({}, it, { id: null, date: ED.date, t12: false }); });
     ED.err = ""; renderEditor();
   }
+  else if (a === "backup") { backupDownload(); }
+  else if (a === "restorePick") { var rf = $("restoreFile"); if (rf) { rf.value = ""; rf.click(); } }
+  else if (a === "restoreYes") { restoreApply(); }
+  else if (a === "restoreNo") { restoreAsk = null; renderBackup(); }
   else if (a === "qfClose") { QF = null; renderQuick(); }
   else if (a === "qfDay") { qfRead(); var i = +t.getAttribute("data-i"), k = QF.free.indexOf(i); if (k >= 0) { QF.free.splice(k, 1); } else { QF.free.push(i); } renderQuick(); }
   else if (a === "qfGo") { qfGo(); }
 });
 document.addEventListener("change", function (ev) {
   var el = ev.target;
+  if (el.id === "restoreFile") { restoreRead(el.files && el.files[0]); return; }
   if (!el.id || el.id.indexOf("st-") !== 0) { return; }
   var s = P.start;
   if (el.hasAttribute("data-comp")) { s.comps[+el.getAttribute("data-comp")][el.getAttribute("data-k")] = el.value; renderAll(); return; }
@@ -1758,5 +1960,6 @@ setRoot((PL_BRIDGE ? null : load()) || newRoot());
 if (!PL_BRIDGE) { hideSplash(); }
 else { setTimeout(function () { plShow(); hideSplash(); }, 6000); }   // biztonsági háló, ha a natív oldal nem hívná meg a plInit-et
 renderAll();
+renderBackup();
 </script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }</script></body></html>

@@ -1,7 +1,7 @@
 // Gyorstervező – service worker: offline működés.
 // Az oldal (index.html) hálózat-előbb: ha van net, mindig a legfrissebb verzió jön; net nélkül a tárolt.
 // A többi saját fájl tárolóból jön; a Google-betűk az első online indításkor kerülnek a tárolóba.
-const CACHE = 'gyorstervezo-3.1';
+const CACHE = 'gyorstervezo-3.2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
